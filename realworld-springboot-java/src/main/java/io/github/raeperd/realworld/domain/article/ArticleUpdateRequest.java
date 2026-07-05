@@ -14,15 +14,15 @@ public class ArticleUpdateRequest {
         return new ArticleUpdateRequestBuilder();
     }
 
-    Optional<ArticleTitle> getTitleToUpdate() {
+    public Optional<ArticleTitle> getTitleToUpdate() {
         return ofNullable(titleToUpdate);
     }
 
-    Optional<String> getDescriptionToUpdate() {
+    public Optional<String> getDescriptionToUpdate() {
         return ofNullable(descriptionToUpdate);
     }
 
-    Optional<String> getBodyToUpdate() {
+    public Optional<String> getBodyToUpdate() {
         return ofNullable(bodyToUpdate);
     }
 

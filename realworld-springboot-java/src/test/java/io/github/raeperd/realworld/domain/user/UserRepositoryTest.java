@@ -39,4 +39,34 @@ class UserRepositoryTest {
                 .isEqualTo(imageToSave);
     }
 
+    @Test
+    void when_findById_with_existing_id_expect_user_found() {
+        assertThat(userRepository.findById(1L)).isPresent();
+    }
+
+    @Test
+    void when_findById_with_nonexistent_id_expect_empty() {
+        assertThat(userRepository.findById(9999L)).isEmpty();
+    }
+
+    @Test
+    void when_findFirstByEmail_with_existing_email_expect_user_found() {
+        assertThat(userRepository.findFirstByEmail(new Email("databaseUser@email.com"))).isPresent();
+    }
+
+    @Test
+    void when_findFirstByEmail_with_nonexistent_email_expect_empty() {
+        assertThat(userRepository.findFirstByEmail(new Email("nonexistent@email.com"))).isEmpty();
+    }
+
+    @Test
+    void when_findFirstByProfileUserName_with_existing_name_expect_user_found() {
+        assertThat(userRepository.findFirstByProfileUserName(new UserName("databaseUser"))).isPresent();
+    }
+
+    @Test
+    void when_findFirstByProfileUserName_with_nonexistent_name_expect_empty() {
+        assertThat(userRepository.findFirstByProfileUserName(new UserName("nonexistent"))).isEmpty();
+    }
+
 }

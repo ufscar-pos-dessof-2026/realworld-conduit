@@ -55,6 +55,52 @@ class CommentTest {
                 .map(pair -> Arguments.of(pair.getFirst(), pair.getSecond()));
     }
 
+    @Test
+    void when_compare_comment_with_null_expect_not_equal(@Mock Article article, @Mock User author) {
+        var comment = new Comment(article, author, "body");
+        assertThat(comment).isNotEqualTo(null);
+    }
+
+    @Test
+    void when_compare_comment_with_different_type_expect_not_equal(@Mock Article article, @Mock User author) {
+        var comment = new Comment(article, author, "body");
+        assertThat(comment).isNotEqualTo("some string");
+    }
+
+    @Test
+    void when_compare_comment_with_itself_expect_equal(@Mock Article article, @Mock User author) {
+        var comment = new Comment(article, author, "body");
+        assertThat(comment).isEqualTo(comment);
+    }
+
+    @Test
+    void when_create_comment_expect_body_matches(@Mock Article article, @Mock User author) {
+        var comment = new Comment(article, author, "test body");
+        assertThat(comment.getBody()).isEqualTo("test body");
+    }
+
+    @Test
+    void when_create_comment_expect_author_matches(@Mock Article article, @Mock User author) {
+        var comment = new Comment(article, author, "body");
+        assertThat(comment.getAuthor()).isEqualTo(author);
+    }
+
+    @Test
+    void when_set_createdAt_expect_getter_returns_same(@Mock Article article, @Mock User author) {
+        var comment = new Comment(article, author, "body");
+        var instant = Instant.now();
+        ReflectionTestUtils.setField(comment, "createdAt", instant);
+        assertThat(comment.getCreatedAt()).isEqualTo(instant);
+    }
+
+    @Test
+    void when_set_updatedAt_expect_getter_returns_same(@Mock Article article, @Mock User author) {
+        var comment = new Comment(article, author, "body");
+        var instant = Instant.now();
+        ReflectionTestUtils.setField(comment, "updatedAt", instant);
+        assertThat(comment.getUpdatedAt()).isEqualTo(instant);
+    }
+
     private static Comment commentWithCreatedAt(Article article, User author, String body, Instant createdAt) {
         var comment = new Comment(article, author, body);
         ReflectionTestUtils.setField(comment, "createdAt", createdAt);

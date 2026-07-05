@@ -44,4 +44,20 @@ class TagTest {
                 .isEqualTo(tagWithSameValue)
                 .hasSameHashCodeAs(tagWithSameValue);
     }
+
+    @Test
+    void when_compare_tag_with_null_expect_not_equal() {
+        assertThat(new Tag("value")).isNotEqualTo(null);
+    }
+
+    @Test
+    void when_compare_tag_with_different_type_expect_not_equal() {
+        assertThat(new Tag("value")).isNotEqualTo("value");
+    }
+
+    @Test
+    void when_compare_tag_with_itself_expect_equal() {
+        var tag = new Tag("value");
+        assertThat(tag).isEqualTo(tag);
+    }
 }

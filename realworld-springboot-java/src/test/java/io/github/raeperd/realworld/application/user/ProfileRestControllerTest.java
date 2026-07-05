@@ -14,6 +14,7 @@ import java.util.NoSuchElementException;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -78,6 +79,40 @@ class ProfileRestControllerTest {
         mockMvc.perform(post("/profiles/{username}/follow", "sample-username"))
                 .andExpect(status().isOk())
                 .andExpect(IntegrationTestUtils.validProfileModel());
+    }
+
+    @WithMockJWTUser
+    @Test
+    void when_follow_user_with_not_exists_username_expect_notFound_status() throws Exception {
+        when(profileService.followAndViewProfile(anyLong(), any(UserName.class))).thenThrow(NoSuchElementException.class);
+
+        mockMvc.perform(post("/profiles/{username}/follow", "user-name-not-exists"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void when_unfollow_user_without_authentication_expect_status_forbidden() throws Exception {
+        mockMvc.perform(delete("/profiles/{username}/follow", "sample-username"))
+                .andExpect(status().isForbidden());
+    }
+
+    @WithMockJWTUser
+    @Test
+    void when_unfollow_user_expect_profileService_unfollowAndViewProfile_called() throws Exception {
+        when(profileService.unfollowAndViewProfile(anyLong(), eq(new UserName("sample-username")))).thenReturn(sampleProfile());
+
+        mockMvc.perform(delete("/profiles/{username}/follow", "sample-username"))
+                .andExpect(status().isOk())
+                .andExpect(IntegrationTestUtils.validProfileModel());
+    }
+
+    @WithMockJWTUser
+    @Test
+    void when_unfollow_user_with_not_exists_username_expect_notFound_status() throws Exception {
+        when(profileService.unfollowAndViewProfile(anyLong(), any(UserName.class))).thenThrow(NoSuchElementException.class);
+
+        mockMvc.perform(delete("/profiles/{username}/follow", "user-name-not-exists"))
+                .andExpect(status().isNotFound());
     }
 
     private Profile sampleProfile() {

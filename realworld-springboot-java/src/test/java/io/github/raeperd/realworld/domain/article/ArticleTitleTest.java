@@ -36,4 +36,26 @@ class ArticleTitleTest {
                 .isEqualTo(articleTitle)
                 .hasSameHashCodeAs(articleTitle);
     }
+
+    @Test
+    void when_compare_articleTitle_with_null_expect_not_equal() {
+        assertThat(ArticleTitle.of("some title")).isNotEqualTo(null);
+    }
+
+    @Test
+    void when_compare_articleTitle_with_different_type_expect_not_equal() {
+        assertThat(ArticleTitle.of("some title")).isNotEqualTo("some-title");
+    }
+
+    @Test
+    void when_compare_articleTitle_with_itself_expect_equal() {
+        var articleTitle = ArticleTitle.of("some title");
+        assertThat(articleTitle).isEqualTo(articleTitle);
+    }
+
+    @Test
+    void when_create_articleTitle_expect_getTitle_returns_original_title() {
+        var articleTitle = ArticleTitle.of("My Title");
+        assertThat(articleTitle.getTitle()).isEqualTo("My Title");
+    }
 }

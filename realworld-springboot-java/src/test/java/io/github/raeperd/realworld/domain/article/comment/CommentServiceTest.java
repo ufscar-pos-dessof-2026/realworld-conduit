@@ -83,4 +83,66 @@ class CommentServiceTest {
         then(user).should(times(1)).deleteArticleComment(article, 2L);
     }
 
+    @Test
+    void when_createComment_articleFindService_return_empty_expect_NoSuchElementException(@Mock User user) {
+        when(userFindService.findById(1L)).thenReturn(of(user));
+        when(articleFindService.getArticleBySlug("slug")).thenReturn(empty());
+
+        assertThatThrownBy(() ->
+                commentService.createComment(1L, "slug", "body")
+        ).isInstanceOf(NoSuchElementException.class);
+    }
+
+    @Test
+    void when_createComment_userFindService_return_empty_expect_NoSuchElementException(@Mock Article article) {
+        when(userFindService.findById(1L)).thenReturn(empty());
+        when(articleFindService.getArticleBySlug("slug")).thenReturn(of(article));
+
+        assertThatThrownBy(() ->
+                commentService.createComment(1L, "slug", "body")
+        ).isInstanceOf(NoSuchElementException.class);
+    }
+
+    @Test
+    void given_user_and_article_createComment_then_user_writeCommentToArticle(@Mock User user, @Mock Article article, @Mock Comment comment) {
+        given(userFindService.findById(1L)).willReturn(of(user));
+        given(articleFindService.getArticleBySlug("slug")).willReturn(of(article));
+        given(user.writeCommentToArticle(article, "body")).willReturn(comment);
+
+        assertThat(commentService.createComment(1L, "slug", "body")).isEqualTo(comment);
+
+        then(user).should(times(1)).writeCommentToArticle(article, "body");
+    }
+
+    @Test
+    void when_getComments_with_userId_articleFindService_return_empty_expect_NoSuchElementException(@Mock User user) {
+        when(userFindService.findById(1L)).thenReturn(of(user));
+        when(articleFindService.getArticleBySlug("slug")).thenReturn(empty());
+
+        assertThatThrownBy(() ->
+                commentService.getComments(1L, "slug")
+        ).isInstanceOf(NoSuchElementException.class);
+    }
+
+    @Test
+    void when_getComments_with_userId_userFindService_return_empty_expect_NoSuchElementException(@Mock Article article) {
+        when(userFindService.findById(1L)).thenReturn(empty());
+        when(articleFindService.getArticleBySlug("slug")).thenReturn(of(article));
+
+        assertThatThrownBy(() ->
+                commentService.getComments(1L, "slug")
+        ).isInstanceOf(NoSuchElementException.class);
+    }
+
+    @Test
+    void given_user_and_article_getComments_with_userId_then_return_user_viewArticleComments(@Mock User user, @Mock Article article, @Mock Comment comment) {
+        given(userFindService.findById(1L)).willReturn(of(user));
+        given(articleFindService.getArticleBySlug("slug")).willReturn(of(article));
+        given(user.viewArticleComments(article)).willReturn(Set.of(comment));
+
+        assertThat(commentService.getComments(1L, "slug")).contains(comment);
+
+        then(user).should(times(1)).viewArticleComments(article);
+    }
+
 }

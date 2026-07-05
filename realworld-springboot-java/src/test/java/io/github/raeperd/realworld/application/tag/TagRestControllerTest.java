@@ -20,6 +20,7 @@ import static org.hamcrest.Matchers.contains;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @ExtendWith(MockitoExtension.class)
 @WebMvcTest(TagRestController.class)
@@ -43,5 +44,14 @@ class TagRestControllerTest {
         mockMvc.perform(get("/tags"))
                 .andExpect(jsonPath("tags").isArray())
                 .andExpect(jsonPath("tags", contains("some-tag")));
+    }
+
+    @Test
+    void when_get_tags_without_authentication_expect_ok() throws Exception {
+        when(tagService.findAll()).thenReturn(Set.of());
+
+        mockMvc.perform(get("/tags"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("tags").isArray());
     }
 }

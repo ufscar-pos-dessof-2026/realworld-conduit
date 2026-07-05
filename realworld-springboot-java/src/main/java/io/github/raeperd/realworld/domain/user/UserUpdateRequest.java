@@ -16,23 +16,23 @@ public class UserUpdateRequest {
         return new UserUpdateRequestBuilder();
     }
 
-    Optional<Email> getEmailToUpdate() {
+    public Optional<Email> getEmailToUpdate() {
         return ofNullable(emailToUpdate);
     }
 
-    Optional<UserName> getUserNameToUpdate() {
+    public Optional<UserName> getUserNameToUpdate() {
         return ofNullable(userNameToUpdate);
     }
 
-    Optional<String> getPasswordToUpdate() {
+    public Optional<String> getPasswordToUpdate() {
         return ofNullable(passwordToUpdate);
     }
 
-    Optional<Image> getImageToUpdate() {
+    public Optional<Image> getImageToUpdate() {
         return ofNullable(imageToUpdate);
     }
 
-    Optional<String> getBioToUpdate() {
+    public Optional<String> getBioToUpdate() {
         return ofNullable(bioToUpdate);
     }
 

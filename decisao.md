@@ -1,0 +1,1 @@
+Executamos os testes como descrito no arquivo README.md através da imagem Docker coletando cobertura pelo agente Jacoco, apos essa fase visualizamos a cobertura via ./gradlew test e decidimos implementar os testes restantes.

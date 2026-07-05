@@ -19,6 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.stream.Stream;
 
 import static io.github.raeperd.realworld.domain.user.UserTestUtils.userWithEmailAndName;
+import static java.util.Optional.empty;
 import static java.util.Optional.of;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -113,11 +114,62 @@ class UserRestControllerTest {
                 .andExpect(IntegrationTestUtils.validUserModel());
     }
 
+    @MethodSource("provideInvalidLoginDTO")
+    @ParameterizedTest
+    void when_login_user_with_invalid_body_expect_status_badRequest(UserLoginRequestDTO dto) throws Exception {
+        mockMvc.perform(post("/users/login")
+                        .contentType(APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsBytes(dto)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void when_login_user_not_found_expect_notFound_status() throws Exception {
+        when(userService.login(new Email("user@email.com"), "password")).thenReturn(empty());
+
+        mockMvc.perform(post("/users/login")
+                        .contentType(APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(sampleLoginDTO())))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void when_get_user_without_authentication_expect_forbidden() throws Exception {
+        mockMvc.perform(get("/user")
+                        .accept(APPLICATION_JSON))
+                .andExpect(status().isForbidden());
+    }
+
+    @WithMockJWTUser
+    @Test
+    void when_get_user_not_found_expect_notFound_status() throws Exception {
+        when(userService.findById(anyLong())).thenReturn(empty());
+
+        mockMvc.perform(get("/user")
+                        .accept(APPLICATION_JSON))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void when_put_user_without_authentication_expect_forbidden() throws Exception {
+        mockMvc.perform(put("/user")
+                        .contentType(APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(samplePutDTO())))
+                .andExpect(status().isForbidden());
+    }
+
     private static Stream<Arguments> provideInvalidPostDTO() {
         return Stream.of(
                 Arguments.of(new UserPostRequestDTO("not-email", "username", "password")),
                 Arguments.of(new UserPostRequestDTO("user@email.com", "", "password")),
                 Arguments.of(new UserPostRequestDTO("user@email.com", "username", ""))
+        );
+    }
+
+    private static Stream<Arguments> provideInvalidLoginDTO() {
+        return Stream.of(
+                Arguments.of(new UserLoginRequestDTO("not-an-email", "password")),
+                Arguments.of(new UserLoginRequestDTO("user@email.com", ""))
         );
     }
 

@@ -59,4 +59,23 @@ class TagServiceTest {
 
         assertThat(tagsReloaded).contains(tagAlreadyExists);
     }
+
+    @Test
+    void when_findByValue_expect_repository_findFirstByValue_called() {
+        when(tagRepository.findFirstByValue("some-tag")).thenReturn(empty());
+        tagService.findByValue("some-tag");
+        then(tagRepository).should(times(1)).findFirstByValue("some-tag");
+    }
+
+    @Test
+    void given_tag_not_found_findByValue_expect_empty() {
+        when(tagRepository.findFirstByValue("nonexistent")).thenReturn(empty());
+        assertThat(tagService.findByValue("nonexistent")).isEmpty();
+    }
+
+    @Test
+    void given_tag_found_findByValue_expect_tag_returned(@Mock Tag tag) {
+        when(tagRepository.findFirstByValue("existing-tag")).thenReturn(of(tag));
+        assertThat(tagService.findByValue("existing-tag")).contains(tag);
+    }
 }

@@ -1,9 +1,12 @@
 package io.github.raeperd.realworld.domain.article;
 
+import io.github.raeperd.realworld.domain.article.tag.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Set;
 
 import static io.github.raeperd.realworld.domain.article.ArticleUpdateRequest.builder;
 import static java.util.Collections.emptySet;
@@ -36,6 +39,58 @@ class ArticleContentsTest {
         assertThat(articleContents.getTitle()).isEqualTo(titleToUpdate);
         assertThat(articleContents.getDescription()).isEqualTo("descriptionToUpdate");
         assertThat(articleContents.getBody()).isEqualTo("bodyToUpdate");
+    }
+
+    @Test
+    void when_updateArticle_with_only_title_expect_title_changed_others_not(@Mock ArticleTitle titleToUpdate) {
+        var articleContents = sampleArticleContents();
+        var updateRequest = builder().titleToUpdate(titleToUpdate).build();
+
+        articleContents.updateArticleContentsIfPresent(updateRequest);
+
+        assertThat(articleContents.getTitle()).isEqualTo(titleToUpdate);
+        assertThat(articleContents.getDescription()).isEqualTo("description");
+        assertThat(articleContents.getBody()).isEqualTo("body");
+    }
+
+    @Test
+    void when_updateArticle_with_only_description_expect_description_changed_others_not() {
+        var articleContents = sampleArticleContents();
+        var updateRequest = builder().descriptionToUpdate("new description").build();
+
+        articleContents.updateArticleContentsIfPresent(updateRequest);
+
+        assertThat(articleContents.getTitle()).isEqualTo(ArticleTitle.of("title"));
+        assertThat(articleContents.getDescription()).isEqualTo("new description");
+        assertThat(articleContents.getBody()).isEqualTo("body");
+    }
+
+    @Test
+    void when_updateArticle_with_only_body_expect_body_changed_others_not() {
+        var articleContents = sampleArticleContents();
+        var updateRequest = builder().bodyToUpdate("new body").build();
+
+        articleContents.updateArticleContentsIfPresent(updateRequest);
+
+        assertThat(articleContents.getTitle()).isEqualTo(ArticleTitle.of("title"));
+        assertThat(articleContents.getDescription()).isEqualTo("description");
+        assertThat(articleContents.getBody()).isEqualTo("new body");
+    }
+
+    @Test
+    void when_articleContents_created_expect_getters_return_values() {
+        var contents = sampleArticleContents();
+        assertThat(contents.getDescription()).isEqualTo("description");
+        assertThat(contents.getBody()).isEqualTo("body");
+        assertThat(contents.getTags()).isEmpty();
+    }
+
+    @Test
+    void when_setTags_expect_tags_updated() {
+        var contents = sampleArticleContents();
+        var newTags = Set.of(new Tag("new-tag"));
+        contents.setTags(newTags);
+        assertThat(contents.getTags()).containsExactlyInAnyOrderElementsOf(newTags);
     }
 
     private ArticleContents sampleArticleContents() {

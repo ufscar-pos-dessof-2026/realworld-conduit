@@ -22,4 +22,25 @@ class ImageTest {
                 .isEqualTo(image)
                 .hasSameHashCodeAs(image);
     }
+
+    @Test
+    void when_compare_image_with_null_expect_not_equal() {
+        final var image = new Image("address");
+
+        assertThat(image).isNotEqualTo(null);
+    }
+
+    @Test
+    void when_compare_image_with_different_type_expect_not_equal() {
+        final var image = new Image("address");
+
+        assertThat(image).isNotEqualTo("address");
+    }
+
+    @Test
+    void when_compare_image_with_itself_expect_equal() {
+        final var image = new Image("address");
+
+        assertThat(image).isEqualTo(image);
+    }
 }

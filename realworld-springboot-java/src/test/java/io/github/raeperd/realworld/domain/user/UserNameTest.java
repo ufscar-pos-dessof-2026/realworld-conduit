@@ -22,4 +22,25 @@ class UserNameTest {
                 .isEqualTo(userName)
                 .hasSameHashCodeAs(userName);
     }
+
+    @Test
+    void when_compare_userName_with_null_expect_not_equal() {
+        final var userName = new UserName("name");
+
+        assertThat(userName).isNotEqualTo(null);
+    }
+
+    @Test
+    void when_compare_userName_with_different_type_expect_not_equal() {
+        final var userName = new UserName("name");
+
+        assertThat(userName).isNotEqualTo("name");
+    }
+
+    @Test
+    void when_compare_userName_with_itself_expect_equal() {
+        final var userName = new UserName("name");
+
+        assertThat(userName).isEqualTo(userName);
+    }
 }

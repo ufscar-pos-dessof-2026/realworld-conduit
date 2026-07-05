@@ -11,6 +11,7 @@ import java.util.NoSuchElementException;
 
 import static java.util.Optional.empty;
 import static java.util.Optional.of;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
@@ -151,6 +152,44 @@ class UserServiceTest {
 
         then(user).should(times(1)).changeBio("new-bio");
         verifyNoMoreInteractions(user);
+    }
+
+    @Test
+    void when_signUp_expect_repository_save_called(@Mock UserSignUpRequest request) {
+        given(request.getRawPassword()).willReturn("raw-password");
+
+        userService.signUp(request);
+
+        then(userRepository).should(times(1)).save(any(User.class));
+    }
+
+    @Test
+    void when_login_with_no_user_found_expect_empty(@Mock Email email) {
+        given(userRepository.findFirstByEmail(email)).willReturn(empty());
+
+        final var result = userService.login(email, "raw-password");
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void when_login_with_wrong_password_expect_empty(@Mock Email email, @Mock User user) {
+        given(userRepository.findFirstByEmail(email)).willReturn(of(user));
+        given(user.matchesPassword("wrong-password", passwordEncoder)).willReturn(false);
+
+        final var result = userService.login(email, "wrong-password");
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void when_login_with_correct_password_expect_user_returned(@Mock Email email, @Mock User user) {
+        given(userRepository.findFirstByEmail(email)).willReturn(of(user));
+        given(user.matchesPassword("correct-password", passwordEncoder)).willReturn(true);
+
+        final var result = userService.login(email, "correct-password");
+
+        assertThat(result).contains(user);
     }
 
 }

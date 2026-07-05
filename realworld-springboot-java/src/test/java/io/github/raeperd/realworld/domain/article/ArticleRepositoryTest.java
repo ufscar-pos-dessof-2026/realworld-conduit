@@ -1,5 +1,6 @@
 package io.github.raeperd.realworld.domain.article;
 
+import io.github.raeperd.realworld.domain.user.UserName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -7,6 +8,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 
 import java.util.Collections;
@@ -40,6 +42,54 @@ class ArticleRepositoryTest {
         var articleSaved = repository.save(articleToSave);
 
         assertThat(articleSaved).hasNoNullFieldsOrProperties();
+    }
+
+    @Test
+    void when_findAll_with_pageable_expect_articles_returned() {
+        var contentsToSave = new ArticleContents("description", ArticleTitle.of("pageable test title"), "body", emptySet());
+        repository.save(databaseUser().writeArticle(contentsToSave));
+
+        var result = repository.findAll(PageRequest.of(0, 10));
+
+        assertThat(result).isNotEmpty();
+    }
+
+    @Test
+    void when_findFirstByContentsTitleSlug_with_existing_slug_expect_article_found() {
+        var contentsToSave = new ArticleContents("description", ArticleTitle.of("find by slug title"), "body", emptySet());
+        repository.save(databaseUser().writeArticle(contentsToSave));
+
+        var result = repository.findFirstByContentsTitleSlug("find-by-slug-title");
+
+        assertThat(result).isPresent();
+    }
+
+    @Test
+    void when_findFirstByContentsTitleSlug_with_nonexistent_slug_expect_empty() {
+        var result = repository.findFirstByContentsTitleSlug("slug-that-does-not-exist");
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void when_findAllByAuthorProfileUserName_expect_articles_returned() {
+        var contentsToSave = new ArticleContents("description", ArticleTitle.of("author name test title"), "body", emptySet());
+        repository.save(databaseUser().writeArticle(contentsToSave));
+
+        var result = repository.findAllByAuthorProfileUserName(new UserName("databaseUser"), PageRequest.of(0, 10));
+
+        assertThat(result).isNotEmpty();
+    }
+
+    @Test
+    void when_deleteArticleByAuthorAndContentsTitleSlug_expect_article_deleted() {
+        var contentsToSave = new ArticleContents("description", ArticleTitle.of("delete test title"), "body", emptySet());
+        var author = databaseUser();
+        repository.save(author.writeArticle(contentsToSave));
+
+        repository.deleteArticleByAuthorAndContentsTitleSlug(author, "delete-test-title");
+
+        assertThat(repository.findFirstByContentsTitleSlug("delete-test-title")).isEmpty();
     }
 
     private static Stream<Arguments> provideInvalidArticle() {

@@ -34,4 +34,28 @@ class ArticleUpdateRequestTest {
         assertThat(requestWithAllFields.getBodyToUpdate()).contains("bodyToUpdate");
     }
 
+    @Test
+    void when_articleUpdateRequest_created_with_only_title_expect_others_empty(@Mock ArticleTitle title) {
+        var requestWithOnlyTitle = builder().titleToUpdate(title).build();
+        assertThat(requestWithOnlyTitle.getTitleToUpdate()).contains(title);
+        assertThat(requestWithOnlyTitle.getDescriptionToUpdate()).isEmpty();
+        assertThat(requestWithOnlyTitle.getBodyToUpdate()).isEmpty();
+    }
+
+    @Test
+    void when_articleUpdateRequest_created_with_only_description_expect_others_empty() {
+        var requestWithOnlyDescription = builder().descriptionToUpdate("description").build();
+        assertThat(requestWithOnlyDescription.getTitleToUpdate()).isEmpty();
+        assertThat(requestWithOnlyDescription.getDescriptionToUpdate()).contains("description");
+        assertThat(requestWithOnlyDescription.getBodyToUpdate()).isEmpty();
+    }
+
+    @Test
+    void when_articleUpdateRequest_created_with_only_body_expect_others_empty() {
+        var requestWithOnlyBody = builder().bodyToUpdate("body").build();
+        assertThat(requestWithOnlyBody.getTitleToUpdate()).isEmpty();
+        assertThat(requestWithOnlyBody.getDescriptionToUpdate()).isEmpty();
+        assertThat(requestWithOnlyBody.getBodyToUpdate()).contains("body");
+    }
+
 }
